@@ -101,11 +101,11 @@ workers[0].onmessage = (e) => {
     updateJSI18N();
     let canvasWidth = canvas.width;
     let canvasHeight = canvas.height;
-   /*path[counter] = [e.data[0], e.data[1]];
+    path[counter] = [e.data[0], e.data[1]];
     counter++;
     if (counter > SETTINGS.pathlength){
         counter = 0;
-    }*/
+    }
    // if (SETTINGS.timenow <0.05){alert(e.data[0]);}
     try{
     ctxGUI.fillStyle = colorToRGBA(SETTINGS.colorBgDefault);
