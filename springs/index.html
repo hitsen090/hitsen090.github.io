@@ -22,7 +22,7 @@
     <canvas id="cangui" oncontextmenu="return false"></canvas>
     <div id="bottomrighthold">
         <div id="uncollapse" style="display: none;"></div>
-     <!--   <span id="progress"></span>-->
+        <span id="progress"></span>
         <div id="collapseHold"><div id="collapse"></div></div>
         <div id="controls">
             <h1 class="heading" data-i18n="h1">Springs Simulation</h1>
@@ -30,6 +30,7 @@
             <div class="spacer"></div>
         <!--    <label><input type="checkbox" id="check_anim" autocomplete="off"><span data-i18n="check_anim"> Smooth mode (not recommended for low-end systems)</span></label> 
             <label><input type="checkbox" id="check_magnetic" autocomplete="off"><span data-i18n="check_magnetic"> Magnetic field!</span></label> -->
+            <label><input type="checkbox" id="check_grid" autocomplete="off"><span data-i18n="check_grid"> Grid</span></label> 
             <div class="spacer"></div>
             <div id="electricTools" style="width: 100%">
                 <div id="tools">
@@ -44,6 +45,7 @@
                     <input type="radio" id="tool_angle" name="toolsgroup" autocomplete="off" value="angle">
                     <label for="tool_angle"><img src="icons/tool_angle.png"></label>
 
+
                     <!-- input type="radio" id="tool_equipline" name="toolsgroup" autocomplete="off" value="equipline">
                     <label for="tool_equipline"><img src="icons/tool_equipline.png"></label>-->
 
@@ -51,17 +53,28 @@
                     <label for="tool_powerline" class="m-hidden"><img src="icons/tool_powerline.png"></label>-->
                 </div>
                 <span class="holds" id="hold_charge">
+                    <span data-i18n="masslabel" data-i18n-m="speedylabel">Mass</span>
+                    <span id="hold_charge_inner">
+                        <input type="range" id="slider_mass" min="0.05" max="10" step="0.05" value="1" autocomplete="off">
+                        <span id="val_mass" contenteditable>1.00</span>
+                        <span id="massunit" data-i18n="massunit" data-i18n-m="currentunit"> kg</span>
+                    </span>
                     <span data-i18n="speedxlabel" data-i18n-m="speedylabel">Start speed in x</span>
                     <span id="hold_charge_inner">
-                        <input type="range" id="slider_speedx" min="-10.0" max="10.0" step="0.01" value="0" autocomplete="off">
+                        <input type="range" id="slider_speedx" min="-100.0" max="100.0" step="1" value="0" autocomplete="off">
                         <span id="val_speedx" contenteditable>0.00</span>
                         <span id="chargeunit" data-i18n="chargeunit" data-i18n-m="currentunit"> m/s</span>
                     </span>
                     <span data-i18n="speedylabel" data-i18n-m="speedylabel">Start speed in y</span>
                     <span id="hold_charge_inner">
-                        <input type="range" id="slider_speedy" min="-10.0" max="10.0" step="0.01" value="0" autocomplete="off">
+                        <input type="range" id="slider_speedy" min="-100.0" max="100.0" step="1" value="0" autocomplete="off">
                         <span id="val_speedy" contenteditable>0.00</span>
                         <span id="chargeunit" data-i18n="chargeunit" data-i18n-m="currentunit"> m/s</span>
+                    </span>
+                    <span data-i18n="pathlabel" data-i18n-m="pathlabel">Path</span>
+                    <span id="hold_charge_inner">
+                        <input type="range" id="slider_path" min="0" max="1000" step="1" value="100" autocomplete="off">
+                        <span id="val_path" contenteditable>100</span>
                     </span>
                 </span>
                 <span class="holds" id="hold_voltage" style="display: none;">
@@ -104,13 +117,13 @@
                     </summary>
                     <span data-i18n="slider_timebase">Calculate movement every...</span>
                     <span id="hold_charge_inner" class = "holds">
-                       <input type="range" id="slider_timebase" min="0.001" max="1" step="0.001" value="0.01" autocomplete="off">
+                       <input type="range" id="slider_timebase" min="0.001" max="1" step="0.001" value="0.001" autocomplete="off">
                        <span id="val_timebase" contenteditable>0.01</span>
                     </span>
                    <!-- <input type="range" id="slider_powerline2" min="1" max="100" step="1" value="1" autocomplete="off">-->
                     <span data-i18n="slider_second">One real second is ... seconds in simulation</span>
                     <span id="hold_charge_inner" class = "holds">
-                       <input type="range" id="slider_second" min="0.1" max="100" step="0.1" value="1" autocomplete="off">
+                       <input type="range" id="slider_second" min="0" max="100" step="0.1" value="1" autocomplete="off">
                        <span id="val_second" contenteditable>1.00</span>
                     </span>
                    <!-- <span data-i18n="slider_powerline_t">Magnetic field line thickness</span>
@@ -127,8 +140,8 @@
                     </summary>
                     <span data-i18n="slider_k">Spring konstant k</span>
                     <span id="hold_charge_inner" class = "holds">
-                        <input type="range" id="slider_k" min="0" max="100" step="1" value="20" autocomplete="off">
-                        <span id="val_k" contenteditable>20.00</span>
+                        <input type="range" id="slider_k" min="0.1" max="20" step="0.1" value="20" autocomplete="off">
+                        <span id="val_k" contenteditable>1.00</span>
                         <span id="springunit" data-i18n="springunit" data-i18n-m="springunit"> N/m</span>
                     </span>
                     <span data-i18n="slider_l">Rest length of the spring</span>
@@ -180,11 +193,17 @@
                     <summary>
                         <span data-i18n="bg-summary">Miscellaneous</span>
                     </summary>
-                    <label><input type="checkbox" id="check_bg" checked="true" autocomplete="off"><span data-i18n="check_bg"> Enable background</span></label>
-                    <span data-i18n="color_bg_def">Default color</span>
+                 <!--   <label><input type="checkbox" id="check_bg" checked="true" autocomplete="off"><span data-i18n="check_bg"> Enable background</span></label>-->
+                    <span data-i18n="color_bg_def">Background color</span>
                     <input type="color" id="color_bg_def" value="#ffffff" autocomplete="off">
-                    <span data-i18n="color_pos" data-i18n-m="color_away">Spring color</span>
-                    <input type="color" id="color_spring" value="#000000" autocomplete="off">
+                    <span data-i18n="color_mass">Mass color</span>
+                    <input type="color" id="color_mass" value="#000000" autocomplete="off">
+                    <span data-i18n="color_springs" data-i18n-m="color_away">Spring color</span>
+                    <input type="color" id="color_spring" value="#ff0000" autocomplete="off">
+                    <span data-i18n="color_grid" data-i18n-m="color_grid">Grid color</span>
+                    <input type="color" id="color_grid" value="#0000ff" autocomplete="off">
+                    <span data-i18n="color_path" data-i18n-m="color_path">Path color</span>
+                    <input type="color" id="color_path" value="#00ff00" autocomplete="off">
                  <!--   <span data-i18n="color_neg" data-i18n-m="color_to">Negative color</span>
                     <input type="color" id="color_neg" value="#0000ff" autocomplete="off">-->
                   <!--  <span data-i18n="color_outline" data-i18n-m="color_outlineM">Current outline color</span>
@@ -195,10 +214,11 @@
             </div>
         </div>
     </div>
+    <script src="js/rendering.js"></script>
     <script src="js/prologue.js"></script>
     <script src="js/gui.js"></script>
     <script src="js/i18n.js"></script>
-    <script src="js/rendering.js"></script>
+    
     <script src="js/init.js"></script>
 </body>
 </html>
