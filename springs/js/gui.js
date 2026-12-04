@@ -1,6 +1,7 @@
-// Listeners for all GUI
-
 let SETTINGS = {};
+SETTINGS.grid = true;
+SETTINGS.timenow = 0;
+SETTINGS.mode = "charge";
 let listeners = [
     /*
         sel: selector for input
@@ -25,13 +26,23 @@ let listeners = [
         SETTINGS.speedy = parseFloat(e.target.value);
         updateJSI18N();
     }},
+    {sel: "#slider_mass", event: "input", type: "", var: "mass", def: "1", defVar: 1.0, callback: e=>{
+        SETTINGS.mass = parseFloat(e.target.value);
+        updateJSI18N();
+        render(false,0,0);
+    }},
+    {sel: "#slider_path", event: "input", type: "", var: "pathlength", def: "100", defVar: 100, callback: e=>{
+        SETTINGS.pathlength = e.target.value;
+        updateJSI18N();
+        render(false,0,0);
+    }},
     {sel: "#check_magnetic", type: "checkbox", var: "MAGNETIC", def: false, defVar: false},
     {sel: "#check_magnetic", type: "checkbox", var: "MAGNETIC", def: false, defVar: false},
     {sel: "#voltage_mode", type: "checkbox", var: "voltageInftyMode", def: false, defVar: false},
     {sel: "#angle_mode", type: "checkbox", var: "angleDistanceMode", def: false, defVar: false},
     {sel: "#powerlinetool_arrows", type: "checkbox", var: "powerlineToolArrows", def: true, defVar: true},
     {sel: "#check_equipot", type: "checkbox", var: "drawEquipotential", def: false, defVar: false},
-    {sel: "#slider_k", event: "input", type: "", var: "feder", def: "20.00", defVar: 20.0, callback: e=>{
+    {sel: "#slider_k", event: "input", type: "", var: "feder", def: "1.00", defVar: 1.0, callback: e=>{
         SETTINGS.feder = parseFloat(e.target.value);
         updateJSI18N();
     }},
@@ -42,11 +53,13 @@ let listeners = [
     {sel: "#slider_timebase", event: "input", type: "", var: "timebase", def: "0.01", defVar: 0.01, callback: e=>{
         SETTINGS.timebase = parseFloat(e.target.value);
         updateJSI18N();
+        render(false,0,0);
     }},
     {sel: "#check_E", type: "checkbox", var: "drawArrows", def: false, defVar: false},
     {sel: "#slider_second", event: "input", type: "", var: "secondto", def: "1.00", defVar: 1.0, callback: e=>{
         SETTINGS.secondto = parseFloat(e.target.value);
         updateJSI18N();
+        render(false,0,0);
     }},
     {sel: "#slider_E_d", type: "slider", var: "arrowsOpacity", def: "1", defVar: 1, preprocess: v => parseFloat(v)},
     {sel: "#slider_E_t", type: "slider", var: "arrowsThickness", def: "2", defVar: 2, preprocess: v => parseInt(v)},
@@ -63,9 +76,13 @@ let listeners = [
     {sel: "#color_E", type: "color", var: "colorsArrows", def: "#ff00ff", defVar: [255, 0, 255]},
     {sel: "#color_bg_def", type: "color", var: "colorBgDefault", def: "#ffffff", defVar: [255, 255, 255]},
     {sel: "#color_springs", type: "color", var: "colorSprings", def: "#ff0000", defVar: [255, 0, 0]},
+    {sel: "#color_mass", type: "color", var: "colorMass", def: "#000000", defVar: [0, 0, 0]},
     {sel: "#color_neg", type: "color", var: "colorBgNeg", def: "#0000ff", defVar: [0, 0, 255]},
+    {sel: "#color_grid", type: "color", var: "colorGrid", def: "#0000ff", defVar: [0, 0, 255]},
     {sel: "#color_outline", type: "color", var: "colorOutline", def: "#ffffff", defVar: [255, 255, 255]},
-    {sel: "#check_anim", type: "checkbox", var: "animatedMode", def: false, defVar: false}
+    {sel: "#color_path", type: "color", var: "colorPath", def: "#00ff00", defVar: [0, 255, 0]},
+    {sel: "#check_anim", type: "checkbox", var: "animatedMode", def: false, defVar: false},
+    {sel: "#check_grid", type: "checkbox", var: "grid", def: false, defVar: false}
 ];
 
 SETTINGS.colorTool = [0, 255, 255];
@@ -77,19 +94,19 @@ for (let i of listeners) {
     case "checkbox":
         callback = () => {
             SETTINGS[i.var] = $(i.sel).is(":checked");
-            render();
+            render(false, 0, 0);
         };
         break;
     case "slider":
         callback = e => {
             SETTINGS[i.var] = i.preprocess(e.target.value);
-            render();
+            render(false, 0, 0);
         };
         break;
     case "color":
         callback = e => {
             SETTINGS[i.var] = hexToArr(e.target.value);
-            render();
+            render(false, 0, 0);
         };
         break;
     default:
@@ -119,6 +136,9 @@ $("#tools > input").on('change', e => {
                 { x: window.innerWidth*2/3, y: window.innerHeight/3 + 50 }
             ];
             break;
+        case "grid":
+            if (SETTINGS.grid == false) SETTINGS.grid = true;
+            else SETTINGS.grid = false;
         case "angle":
             if (window.innerWidth > 480) toolCoords = [
                 { x: window.innerWidth/3, y: window.innerHeight/2 - 50 },
@@ -169,7 +189,7 @@ $("#btn_clear").on('click', e => {
     if (confirm(message)) {
         // delete charges
         charges = [];
-        render();
+        render(false, 0, 0);
     }
 });
 
@@ -184,7 +204,7 @@ $("#btn_reset").on('click', e => {
                 $(i.sel).val(i.def);
             }
         }
-        render();
+        render(false, 0, 0);
     }
 });
 
@@ -193,13 +213,14 @@ $("#btn_add").on('click', e => {
         if (springs[i][2] == 0){
             springs[i] = [parseInt($("#text_springx").val()), parseInt($("#text_springy").val()), SETTINGS.feder, SETTINGS.lengt];
             $("#btn_spring"+String(i)).prop("hidden", false);
-            $("#btn_spring"+String(i)).text(String(springs[i][0]) + " " + String(springs[i][1]));
+            $("#btn_spring"+String(i)).text(String(springs[i][0]) + " " + String(springs[i][1]) + " " + SETTINGS.feder + " " + SETTINGS.lengt);
             break;
         }
     }
+    render(false,0,0);
 });
 
-$("#btn_spring0").on('click', e => {
+/*$("#btn_spring0").on('click', e => {
     $("#btn_spring0").prop("hidden", true);
     $("#text_springx").val(springs[0][0]);
     $("#text_springy").val(springs[0][1]);
@@ -215,21 +236,24 @@ $("#btn_spring1").on('click', e => {
     SETTINGS.feder = springs[1][2];
     SETTINGS.lengt = springs[1][3];
     springs[1] = [0,0,0,0];
+});*/
+
+$(document).on('click', '[id^="btn_spring"]', function(e) {
+    const i = parseInt(this.id.replace("btn_spring", ""));
+
+    $(this).prop("hidden", true);
+
+    $("#text_springx").val(springs[i][0]);
+    $("#text_springy").val(springs[i][1]);
+
+    SETTINGS.feder = springs[i][2];
+    SETTINGS.lengt = springs[i][3];
+
+    springs[i] = [0, 0, 0, 0];
+    updateJSI18N();
+    render(false,0,0);
 });
 
-$("#btn_add").on('click', e => {
-    alert(8199);
-    for (let i = 0; i < 29; i++){
-        if (springs[i][2] == 0){
-            alert(parseInt($("#text_springx").val()));
-            springs[i] = [parseInt($("#text_springx").val()), parseInt($("#text_springy").val()), SETTINGS.feder, SETTINGS.lengt];
-            alert("#btn_spring"+String(i));
-            $("#btn_spring"+String(i)).prop("hidden", false);
-            $("#btn_spring"+String(i)).text(String(springs[i][0]) + " " + String(springs[i][1]));
-            break;
-        }
-    }
-});
 
 $('#check_magnetic').on('change', e => {
     let magnetic = $('#check_magnetic').is(":checked");
@@ -243,19 +267,19 @@ $('#check_magnetic').on('change', e => {
 });
 
 function updateJSI18N() {
-    // update time/fps display
-    if (!SETTINGS.animatedMode) $('#progress').text(I18N[LANG].rendered.replace('%time%', lastRenderTime.toString()));
-    else {
-        $('#progress').html(I18N[LANG].rendered_fps.replace('%fps%', runningFPS.toFixed(2)));
-    }
+    $('#progress').html(SETTINGS.timenow.toFixed(5));
     // update Coulomb units
-    $("#val_charge").html(SETTINGS.placedCharge.toFixed(2))
-    $("#val_speedx").html(SETTINGS.speedx.toFixed(2))
-    $("#val_speedy").html(SETTINGS.speedy.toFixed(2))
-    $("#val_k").html(SETTINGS.feder.toFixed(2))
-    $("#val_l").html(SETTINGS.lengt.toFixed(2))
-    $("#val_timebase").html(SETTINGS.timebase.toFixed(2))
-    $("#val_second").html(SETTINGS.secondto.toFixed(2))
+    $("#val_charge").html(SETTINGS.placedCharge.toFixed(2));
+    $("#val_speedx").html(SETTINGS.speedx.toFixed(2));
+    $("#val_speedy").html(SETTINGS.speedy.toFixed(2));
+    $("#val_mass").html(SETTINGS.mass.toFixed(2));
+    $("#val_path").html(SETTINGS.pathlength);
+    $("#val_k").html(SETTINGS.feder.toFixed(2));
+    $("#slider_k").val(SETTINGS.feder.toFixed(2));
+    $("#val_l").html(SETTINGS.lengt.toFixed(2));
+    $("#slider_l").val(SETTINGS.lengt.toFixed(2));
+    $("#val_timebase").html(SETTINGS.timebase.toFixed(2));
+    $("#val_second").html(SETTINGS.secondto.toFixed(2));
 }
 
 let draggingIndex = -1;
@@ -264,6 +288,7 @@ let draggingCoords = { x: -100, y: -100 };
 let dragType = "charge";
 
 function clickOrStartDrag(e) {
+    try{
     if (draggingIndex != -1) return;
     let mousePos = {
         x: e.clientX - canvasGUI.offsetTop,
@@ -273,39 +298,40 @@ function clickOrStartDrag(e) {
     let chargeIndex = -1;
     if (e._interaction.pointerType != "touch") {
         // if using a mouse, find the first intersecting charge/circle
-        if (SETTINGS.mode == "charge") for (let i = 0; i < charges.length; i++) {
-            if ((mousePos.x - charges[i].x)**2 + (mousePos.y - charges[i].y)**2 <= (e.radius || getChargeRadius(i))**2) {
+        if (SETTINGS.mode == "charge") for (let i = 0; i < springs.length; i++) {
+            if ((mousePos.x - springs[i][0])**2 + (mousePos.y - charges[i][1])**2 <= (e.radius || 10)**2) {
                 chargeIndex = i;
                 dragType = "charge";
                 break;
             }
         }
-        for (let i = 0; i < toolCoords.length; i++) {
+        /*for (let i = 0; i < toolCoords.length; i++) {
             if ((mousePos.x - toolCoords[i].x)**2 + (mousePos.y - toolCoords[i].y)**2 <= 25) {
                 chargeIndex = i;
                 dragType = "tool";
                 break;
             }
-        }
+        }*/
     } else {
+       // alert(e.dt);
         // on touchscreen, use voronoi shaped areas for easier aiming (find closest charge to tap up to 20 px away)
         let minDistanceSq = 1e10;
-        if (SETTINGS.mode == "charge") for (let i = 0; i < charges.length; i++) {
-            let distanceSq = (mousePos.x - charges[i].x)**2 + (mousePos.y - charges[i].y)**2;
+        if (SETTINGS.mode == "charge") for (let i = 0; i < springs.length; i++) {
+            let distanceSq = (mousePos.x - springs[i][0])**2 + (mousePos.y - springs[i][1])**2;
             if (distanceSq < minDistanceSq) {
                 minDistanceSq = distanceSq;
                 dragType = "charge";
                 chargeIndex = i;
             }
         }
-        for (let i = 0; i < toolCoords.length; i++) {
+       /* for (let i = 0; i < toolCoords.length; i++) {
             let distanceSq = (mousePos.x - toolCoords[i].x)**2 + (mousePos.y - toolCoords[i].y)**2;
             if (distanceSq < minDistanceSq) {
                 minDistanceSq = distanceSq;
                 dragType = "tool";
                 chargeIndex = i;
             }
-        }
+        }*/
         if (minDistanceSq > 400) chargeIndex = -1;
     }
     // if we are actually dragging something:
@@ -314,43 +340,61 @@ function clickOrStartDrag(e) {
             // charge dragged
             if (dragType == "charge") {
                 draggingOffset = {
-                    x: mousePos.x - charges[chargeIndex].x,
-                    y: mousePos.y - charges[chargeIndex].y
+                    x: mousePos.x - springs[chargeIndex][0],
+                    y: mousePos.y - springs[chargeIndex][1]
                 };
+                draggingIndex = chargeIndex;
                 // field line priority hack - lines for first charge det drawn first
                 // any dragged charge gets deprioritised by readding it to the end of the array
-                let charge = charges[chargeIndex];
+               /* let charge = springs[chargeIndex];
                 charges.remove(chargeIndex);
                 charges.push(charge);
-                draggingIndex = charges.length - 1;
+                draggingIndex = charges.length - 1;*/
             }
             else {
-                draggingOffset = {
+                /*draggingOffset = {
                     x: mousePos.x - toolCoords[chargeIndex].x,
                     y: mousePos.y - toolCoords[chargeIndex].y
                 };
-                draggingIndex = chargeIndex;
+                draggingIndex = chargeIndex;*/
             }
             chargeDragged = true;
         } else if (e.button == 2) {
             if (dragType == "charge") {
+                alert(e.dt);
                 // charge deleted
-                charges.remove(chargeIndex);
+                springs[chargeIndex] = [0,0,0,0];
                 chargeDragged = true;
-                render();
+                $("#btn_spring"+i).text(springs[i][0] + " " + springs[i][1] + " " + SETTINGS.feder + " " + SETTINGS.lengt);
+                $("#btn_spring"+chargeIndex).prop("hidden", true); 
+                render(false, 0, 0);
             }
         }
     }
     if (SETTINGS.mode == "charge") if (!chargeDragged) {
         // if it's not being dragged, it's placed
         if (e.button == 0 || e.button == 2) {
-            charges.sort((a, b) => Math.abs(b.q) - Math.abs(a.q));
-            charges.push({ x: mousePos.x, y: mousePos.y, q: SETTINGS.placedCharge * 1e-6 * (e.button == 0 ? 1 : -1) });
-            render();
+            
+          /*  charges.sort((a, b) => Math.abs(b.q) - Math.abs(a.q));
+            charges.push({ x: mousePos.x, y: mousePos.y, q: SETTINGS.placedCharge * 1e-6 * (e.button == 0 ? 1 : -1) });*/
+            if (e.dt < 100){
+                render(true, mousePos.x, mousePos.y);
+            }else{
+                for (let i = 0; i < springs.length; i++){
+                    if (springs[i][2] == 0){
+                        springs[i] = [mousePos.x, mousePos.y, SETTINGS.feder, SETTINGS.lengt];
+                        $("#btn_spring"+i).prop("hidden", false);
+                        render(false, 0, 0);
+                        break;
+                    }
+                }
+            }
         }
     }
     updateCursor(e);
+    }catch(e){alert(e);}
 }
+
 
 interact.pointerMoveTolerance(5);
 interact(canvasGUI)
@@ -369,21 +413,22 @@ interact(canvasGUI)
                     draggingCoords.x = mousePos.x - draggingOffset.x;
                     draggingCoords.y = mousePos.y - draggingOffset.y;
                     if (dragType == "charge") {
-                        if (SETTINGS.animatedMode) {
-                            charges[draggingIndex].x = draggingCoords.x;
-                            charges[draggingIndex].y = draggingCoords.y;
-                            if (!isRendering) render();
+                        if (SETTINGS.animatedMode || true) {
+                            springs[draggingIndex][0] = draggingCoords.x;
+                            springs[draggingIndex][1] = draggingCoords.y;
+                 //           if (!isRendering) render();
+                            render(false, 0, 0);
                         }
                     } else {
                         toolCoords[draggingIndex].x = draggingCoords.x;
                         toolCoords[draggingIndex].y = draggingCoords.y;
                     }
-                    
+
                 }
             },
             end(e) {
                 // if we release without dragging, exit
-                if (draggingIndex == -1) return;
+                if (draggingIndex == -1){ return;}
                 // if we did drag, but actually didn't (this was some edge case i think)
                 // then also basically exit and reset everything to normal
                 if (draggingCoords.x == -100) {
@@ -391,15 +436,17 @@ interact(canvasGUI)
                 } else {
                     // if we did drag something then put it there and reset
                     if (dragType == "charge") {
-                        charges[draggingIndex].x = draggingCoords.x;
-                        charges[draggingIndex].y = draggingCoords.y;
+                        springs[draggingIndex][0] = draggingCoords.x;
+                        springs[draggingIndex][1] = draggingCoords.y;
+                        $("#btn_spring"+draggingIndex).text(String(springs[draggingIndex][0]) + " " + String(springs[draggingIndex][1]) + " " + springs[draggingIndex][2] + " " + springs[draggingIndex][3]);
                     } else {
                         toolCoords[draggingIndex].x = draggingCoords.x;
                         toolCoords[draggingIndex].y = draggingCoords.y;
                     }
                     draggingCoords = {x: -100, y: -100};
                     draggingIndex = -1;
-                    if (dragType == "charge") render().then(() => {render()});
+                    render(false,0,0);
+                    //if (dragType == "charge") render().then(() => {render()});
                 }
                 updateCursor(e);
             }
@@ -433,18 +480,18 @@ function updateCursor(e) {
         y: e.clientY - canvasGUI.offsetLeft
     };
     let onFlag = false;
-    if (SETTINGS.mode == "charge") for (let i = 0; i < charges.length; i++) {
-        if ((mousePos.x - charges[i].x)**2 + (mousePos.y - charges[i].y)**2 <= getChargeRadius(i)**2) {
+    if (SETTINGS.mode == "charge") for (let i = 0; i < springs.length; i++) {
+        if ((mousePos.x - springs[i][0])**2 + (mousePos.y - springs[i][1])**2 <= 100) {
             onFlag = true;
             break;
         }
     }
-    else for (let i = 0; i < toolCoords.length; i++) {
+   /* else for (let i = 0; i < toolCoords.length; i++) {
         if ((mousePos.x - toolCoords[i].x)**2 + (mousePos.y - toolCoords[i].y)**2 <= 25) {
             onFlag = true;
             break;
         }
-    }
+    }*/
     canvasGUI.style.cursor = draggingIndex == -1 ? (onFlag ? "grab" : "crosshair") : "grabbing";
 }
 
@@ -463,16 +510,16 @@ let setCanvasSize = () => {
 
     const potsWidth = canvas.width + 10;
     const potsHeight = canvas.height + 10;
-    sharedPotentialBuffer = new SharedArrayBuffer(Float64Array.BYTES_PER_ELEMENT * potsWidth * potsHeight);
-    sharedBgBuffer = new SharedArrayBuffer(Uint8ClampedArray.BYTES_PER_ELEMENT * canvas.width * canvas.height * 4);
+    //sharedPotentialBuffer = new SharedArrayBuffer(Float64Array.BYTES_PER_ELEMENT * potsWidth * potsHeight);
+    //sharedBgBuffer = new SharedArrayBuffer(Uint8ClampedArray.BYTES_PER_ELEMENT * canvas.width * canvas.height * 4);
 
-    animateWithoutRequest();
-    render();
+   // animateWithoutRequest();
+ //   render(true, 0, 0);
 }
 $(window).on("resize", debounce(() => {
     setCanvasSize();
     animateWithoutRequest();
-    render();
+    render(false, 0, 0);
 }));
 
 $("#collapse").on("click", () => {
