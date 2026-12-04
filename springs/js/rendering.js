@@ -101,24 +101,24 @@ workers[0].onmessage = (e) => {
     updateJSI18N();
     let canvasWidth = canvas.width;
     let canvasHeight = canvas.height;
-    path[counter] = [e.data[0], e.data[1]];
+   /*path[counter] = [e.data[0], e.data[1]];
     counter++;
     if (counter > SETTINGS.pathlength){
         counter = 0;
-    }
+    }*/
    // if (SETTINGS.timenow <0.05){alert(e.data[0]);}
     try{
     ctxGUI.fillStyle = colorToRGBA(SETTINGS.colorBgDefault);
     ctxGUI.fillRect(0, 0, canvasWidth, canvasHeight); 
         
-    ctxGUI.beginPath();
+    /*ctxGUI.beginPath();
     ctxGUI.lineWidth = 2;
     ctxGUI.strokeStyle = colorToRGBA(SETTINGS.colorPath);
     ctxGUI.moveTo(e.data[0], e.data[1]);
     for (let i = counter - 1; i != counter; i--){
         if (i < 0){i = SETTINGS.pathlength;}
         ctxGUI.lineTo(path[i][0], path[i][1]);
-    }
+    }*/
 //    ctsGUI.stroke();
         
     ctxGUI.beginPath();  
