@@ -111,14 +111,14 @@ workers[0].onmessage = (e) => {
     ctxGUI.fillStyle = colorToRGBA(SETTINGS.colorBgDefault);
     ctxGUI.fillRect(0, 0, canvasWidth, canvasHeight); 
         
-    /*ctxGUI.beginPath();
+    ctxGUI.beginPath();
     ctxGUI.lineWidth = 2;
     ctxGUI.strokeStyle = colorToRGBA(SETTINGS.colorPath);
     ctxGUI.moveTo(e.data[0], e.data[1]);
     for (let i = counter - 1; i != counter; i--){
         if (i < 0){i = SETTINGS.pathlength;}
         ctxGUI.lineTo(path[i][0], path[i][1]);
-    }*/
+    }
 //    ctsGUI.stroke();
         
     ctxGUI.beginPath();  
