@@ -31,7 +31,7 @@ let listeners = [
         updateJSI18N();
         render(false,0,0);
     }},
-    {sel: "#slider_path", event: "input", type: "", var: "pathlength", def: "100", defVar: 100, callback: e=>{
+    {sel: "#slider_path", event: "input", type: "", var: "pathlength", def: "10", defVar: 10, callback: e=>{
         SETTINGS.pathlength = e.target.value;
         updateJSI18N();
         render(false,0,0);
