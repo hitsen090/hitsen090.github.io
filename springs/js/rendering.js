@@ -116,7 +116,7 @@ workers[0].onmessage = (e) => {
     ctxGUI.strokeStyle = colorToRGBA(SETTINGS.colorPath);
     ctxGUI.moveTo(e.data[0], e.data[1]);
     for (let i = counter - 1; i != counter; i--){
-        if (i < 0){i = SETTINGS.pathlength;}
+        if (i < 0){i = SETTINGS.pathlength-1;}
         ctxGUI.lineTo(path[i][0], path[i][1]);
     }
 //    ctsGUI.stroke();
