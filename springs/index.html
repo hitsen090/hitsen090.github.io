@@ -123,7 +123,7 @@
                    <!-- <input type="range" id="slider_powerline2" min="1" max="100" step="1" value="1" autocomplete="off">-->
                     <span data-i18n="slider_second">One real second is ... seconds in simulation</span>
                     <span id="hold_charge_inner" class = "holds">
-                       <input type="range" id="slider_second" min="0" max="100" step="0.1" value="1" autocomplete="off">
+                       <input type="range" id="slider_second" min="0" max="10" step="0.1" value="1" autocomplete="off">
                        <span id="val_second" contenteditable>1.00</span>
                     </span>
                    <!-- <span data-i18n="slider_powerline_t">Magnetic field line thickness</span>
@@ -146,7 +146,7 @@
                     </span>
                     <span data-i18n="slider_l">Rest length of the spring</span>
                     <span id="hold_charge_inner" class = "holds">
-                        <input type="range" id="slider_l" min="0" max="100" step="1" value="10" autocomplete="off">
+                        <input type="range" id="slider_l" min="0" max="1000" step="1" value="100" autocomplete="off">
                         <span id="val_l" contenteditable>10.00</span>
                         <span id="lengthunit" data-i18n="lengthunit" data-i18n-m="lengthunit"> m</span>
                     </span>
@@ -209,15 +209,15 @@
                   <!--  <span data-i18n="color_outline" data-i18n-m="color_outlineM">Current outline color</span>
                     <input type="color" id="color_outline" value="#ffffff" autocomplete="off">
                     <button id="btn_clear" data-i18n="clear" data-i18n-m="clearM">Delete wire</button>-->
-                    <button id="btn_reset" data-i18n="reset">Reset all settings to default</button>
                 </details>
+                <button id="btn_reset" data-i18n="reset">Reset all settings to default</button>
             </div>
         </div>
     </div>
+    <script src="js/i18n.js"></script>
     <script src="js/rendering.js"></script>
     <script src="js/prologue.js"></script>
     <script src="js/gui.js"></script>
-    <script src="js/i18n.js"></script>
     
     <script src="js/init.js"></script>
 </body>
