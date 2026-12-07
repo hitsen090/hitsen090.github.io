@@ -59,8 +59,8 @@ let workerCode = `
            forcex -= force * (x-springs[i][0]) / distan;
            forcey -= force * (y-springs[i][1]) / distan;
        }
-       xspeed += forcex * timebase;
-       yspeed += forcey * timebase;
+       xspeed += forcex * timebase/mass;
+       yspeed += forcey * timebase/mass;
        x += xspeed * timebase;
        y += yspeed * timebase;
        postMessage([x,y]);
@@ -80,6 +80,8 @@ const workerURL = URL.createObjectURL(new Blob([workerCode], { type: "applicatio
 let workers = [];
 let path = Array.from({ length: 1001 }, () => Array(2).fill(0));;
 let counter = 0;
+let catastroph = false;
+let begi = 0;
 for (let i = 0; i < 1; i++) workers.push(new Worker(workerURL));
 
 async function render(changed, positionx, positiony) {
@@ -102,6 +104,12 @@ workers[0].onmessage = (e) => {
     let canvasWidth = canvas.width;
     let canvasHeight = canvas.height;
     path[counter] = [e.data[0], e.data[1]];
+    if (catastroph){
+        catastroph = false;
+        for (let i = begi; i < SETTINGS.pathlength+2; i++){
+            path[i] = [0,0];
+        }
+    }
     counter++;
     if (counter > SETTINGS.pathlength){
         counter = 0;
@@ -115,26 +123,21 @@ workers[0].onmessage = (e) => {
     ctxGUI.lineWidth = 2;
     ctxGUI.strokeStyle = colorToRGBA(SETTINGS.colorPath);
     ctxGUI.moveTo(e.data[0], e.data[1]);
-    let stopper = counter;
-    for (let i = counter - 1; i != stopper; i--){
-        if (i < 0){i = SETTINGS.pathlength-1;}
-        ctxGUI.lineTo(path[i][0], path[i][1]);
+  //  console.log(SETTINGS.pathlength + 10000);
+    for (let i = counter - 1; i != counter; i--){
+ //       console.log(String(stopper) + " " + i);
+        if (i < 0){i = SETTINGS.pathlength+1; continue;}
+        if (!((path[i][0] == 0)&&(path[i][1] == 0))){
+            ctxGUI.lineTo(path[i][0], path[i][1]);
+        }
     }
-//    ctsGUI.stroke();
+    ctxGUI.stroke();
         
     ctxGUI.beginPath();  
+    ctxGUI.strokeStyle = colorToRGBA(SETTINGS.colorMass);
     ctxGUI.arc(e.data[0], e.data[1], 10, 0, 2 * Math.PI);
     ctxGUI.fillStyle = colorToRGBA(SETTINGS.colorMass);
     ctxGUI.fill();
-    ctxGUI.beginPath();
-    ctxGUI.lineWidth = 2;
-    ctxGUI.strokeStyle = colorToRGBA(SETTINGS.colorSprings);
-    for (let i = 0; i < springs.length; i++){
-        if (springs[i][2] != 0){
-            ctxGUI.moveTo(e.data[0], e.data[1]);
-            ctxGUI.lineTo(springs[i][0], springs[i][1]);
-        }
-    }
     if (SETTINGS.grid){
         ctxGUI.beginPath();
         ctxGUI.lineWidth = 1;
@@ -161,6 +164,17 @@ workers[0].onmessage = (e) => {
         }
     }
     ctxGUI.stroke();
+    ctxGUI.beginPath();
+    ctxGUI.lineWidth = 2;
+    ctxGUI.strokeStyle = colorToRGBA(SETTINGS.colorSprings);
+    for (let i = 0; i < springs.length; i++){
+        if (springs[i][2] != 0){
+            ctxGUI.moveTo(e.data[0], e.data[1]);
+            ctxGUI.lineTo(springs[i][0], springs[i][1]);
+        }
+    }
+
+    ctxGUI.stroke();
     //alert(e.data[0]);
     }catch(e){alert(e);}
 
@@ -170,3 +184,4 @@ function animate() {
   if (!isRendering) animateWithoutRequest();
   requestAnimationFrame(animate);
 }*/
+
