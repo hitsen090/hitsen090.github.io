@@ -31,8 +31,13 @@ let listeners = [
         updateJSI18N();
         render(false,0,0);
     }},
-    {sel: "#slider_path", event: "input", type: "", var: "pathlength", def: "10", defVar: 10, callback: e=>{
-        SETTINGS.pathlength = e.target.value;
+    {sel: "#slider_path", event: "input", type: "", var: "pathlength", def: "100", defVar: 100, callback: e=>{
+        let beg = SETTINGS.pathlength;
+        SETTINGS.pathlength = parseInt(e.target.value);
+        if (SETTINGS.pathlength > beg){
+            catastroph = true;
+            begi = beg;
+        }
         updateJSI18N();
         render(false,0,0);
     }},
@@ -46,7 +51,7 @@ let listeners = [
         SETTINGS.feder = parseFloat(e.target.value);
         updateJSI18N();
     }},
-    {sel: "#slider_l", event: "input", type: "", var: "lengt", def: "10.00", defVar: 10.0, callback: e=>{
+    {sel: "#slider_l", event: "input", type: "", var: "lengt", def: "100.00", defVar: 100.0, callback: e=>{
         SETTINGS.lengt = parseFloat(e.target.value);
         updateJSI18N();
     }},
@@ -204,7 +209,8 @@ $("#btn_reset").on('click', e => {
                 $(i.sel).val(i.def);
             }
         }
-        render(false, 0, 0);
+        springs = Array.from({ length: 29 }, () => Array(4).fill(0));
+        render(true,canvas.width/2,canvas.height/2);
     }
 });
 
@@ -213,7 +219,8 @@ $("#btn_add").on('click', e => {
         if (springs[i][2] == 0){
             springs[i] = [parseInt($("#text_springx").val()), parseInt($("#text_springy").val()), SETTINGS.feder, SETTINGS.lengt];
             $("#btn_spring"+String(i)).prop("hidden", false);
-            $("#btn_spring"+String(i)).text(String(springs[i][0]) + " " + String(springs[i][1]) + " " + SETTINGS.feder + " " + SETTINGS.lengt);
+        //    $("#btn_spring"+String(i)).text(String(springs[i][0]) + " " + I18N[LANG].lengthunit + " " + String(springs[i][1]) " " + I18N[LANG].lengthunit  + " " + SETTINGS.feder + " " + I18N[LANG].springunit + " " + SETTINGS.lengt + " " + I18N[LANG].lengthunit);
+            $("#btn_spring"+i).text(springs[i][0] + " "+ I18N[LANG].lengthunit + " " + springs[i][1] + " "+ I18N[LANG].lengthunit + " " + SETTINGS.feder + " " + I18N[LANG].springunit + " " + SETTINGS.lengt + " " + I18N[LANG].lengthunit);
             break;
         }
     }
@@ -288,7 +295,6 @@ let draggingCoords = { x: -100, y: -100 };
 let dragType = "charge";
 
 function clickOrStartDrag(e) {
-    try{
     if (draggingIndex != -1) return;
     let mousePos = {
         x: e.clientX - canvasGUI.offsetTop,
@@ -299,7 +305,7 @@ function clickOrStartDrag(e) {
     if (e._interaction.pointerType != "touch") {
         // if using a mouse, find the first intersecting charge/circle
         if (SETTINGS.mode == "charge") for (let i = 0; i < springs.length; i++) {
-            if ((mousePos.x - springs[i][0])**2 + (mousePos.y - charges[i][1])**2 <= (e.radius || 10)**2) {
+            if ((mousePos.x - springs[i][0])**2 + (mousePos.y - springs[i][1])**2 <= (10)**2) {
                 chargeIndex = i;
                 dragType = "charge";
                 break;
@@ -334,6 +340,7 @@ function clickOrStartDrag(e) {
         }*/
         if (minDistanceSq > 400) chargeIndex = -1;
     }
+    try{
     // if we are actually dragging something:
     if (chargeIndex > -1) {
         if (e.button == 0) {
@@ -361,11 +368,10 @@ function clickOrStartDrag(e) {
             chargeDragged = true;
         } else if (e.button == 2) {
             if (dragType == "charge") {
-                alert(e.dt);
                 // charge deleted
                 springs[chargeIndex] = [0,0,0,0];
                 chargeDragged = true;
-                $("#btn_spring"+i).text(springs[i][0] + " " + springs[i][1] + " " + SETTINGS.feder + " " + SETTINGS.lengt);
+                $("#btn_spring"+chargeIndex).text(springs[chargeIndex][0] + " " + springs[chargeIndex][1] + " " + SETTINGS.feder + " " + SETTINGS.lengt);
                 $("#btn_spring"+chargeIndex).prop("hidden", true); 
                 render(false, 0, 0);
             }
@@ -377,13 +383,16 @@ function clickOrStartDrag(e) {
             
           /*  charges.sort((a, b) => Math.abs(b.q) - Math.abs(a.q));
             charges.push({ x: mousePos.x, y: mousePos.y, q: SETTINGS.placedCharge * 1e-6 * (e.button == 0 ? 1 : -1) });*/
-            if (e.dt < 100){
+            if ((e.dt < 100 && e._interaction.pointerType == "touch") || (e._interaction.pointerType != "touch" && e.button == 0)){
+                begi = 0; 
+                catastroph = true;
                 render(true, mousePos.x, mousePos.y);
             }else{
                 for (let i = 0; i < springs.length; i++){
                     if (springs[i][2] == 0){
                         springs[i] = [mousePos.x, mousePos.y, SETTINGS.feder, SETTINGS.lengt];
                         $("#btn_spring"+i).prop("hidden", false);
+                         $("#btn_spring"+i).text(springs[i][0] + " " + springs[i][1] + " " + SETTINGS.feder + " " + SETTINGS.lengt);
                         render(false, 0, 0);
                         break;
                     }
@@ -392,7 +401,7 @@ function clickOrStartDrag(e) {
         }
     }
     updateCursor(e);
-    }catch(e){alert(e);}
+    }catch(e){alert(e);alert(8512);}
 }
 
 
