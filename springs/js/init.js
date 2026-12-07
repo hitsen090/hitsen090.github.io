@@ -11,5 +11,5 @@ $(document).ready(() => {
     startTime = performance.now();
   //  requestAnimationFrame(animate);
     setCanvasSize();
-    render(true,0,0);
+    render(true,canvas.width/2,canvas.height/2);
 });
