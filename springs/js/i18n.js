@@ -50,7 +50,7 @@ var I18N = {
       'color_E': 'Color',
       'bg-summary': 'Colors',
       'check_bg': ' Enable background',
-      'color_bg_def': 'Default color',
+      'color_bg_def': 'Background color',
       'color_mass': 'Mass color',
       'color_springs': 'Springs color',
       'color_neg': 'Negative color',
