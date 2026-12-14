@@ -31,6 +31,11 @@ let listeners = [
         updateJSI18N();
         render(false,0,0);
     }},
+    {sel: "#slider_damping", event: "input", type: "", var: "damping", def: "0", defVar: 0.0, callback: e=>{
+        SETTINGS.damping = parseFloat(e.target.value);
+        updateJSI18N();
+        render(false,0,0);
+    }},
     {sel: "#slider_path", event: "input", type: "", var: "pathlength", def: "100", defVar: 100, callback: e=>{
         let beg = SETTINGS.pathlength;
         SETTINGS.pathlength = parseInt(e.target.value);
@@ -90,7 +95,7 @@ let listeners = [
     {sel: "#check_grid", type: "checkbox", var: "grid", def: false, defVar: false}
 ];
 
-SETTINGS.colorTool = [0, 255, 255];
+SETTINGS.colorTool = [0, 0, 0];
 
 // set default callbacks per type
 for (let i of listeners) {
@@ -280,6 +285,7 @@ function updateJSI18N() {
     $("#val_speedx").html(SETTINGS.speedx.toFixed(2));
     $("#val_speedy").html(SETTINGS.speedy.toFixed(2));
     $("#val_mass").html(SETTINGS.mass.toFixed(2));
+    $("#val_damping").html(SETTINGS.damping.toFixed(2));
     $("#val_path").html(SETTINGS.pathlength);
     $("#val_k").html(SETTINGS.feder.toFixed(2));
     $("#slider_k").val(SETTINGS.feder.toFixed(2));
@@ -311,13 +317,13 @@ function clickOrStartDrag(e) {
                 break;
             }
         }
-        /*for (let i = 0; i < toolCoords.length; i++) {
+        for (let i = 0; i < toolCoords.length; i++) {
             if ((mousePos.x - toolCoords[i].x)**2 + (mousePos.y - toolCoords[i].y)**2 <= 25) {
                 chargeIndex = i;
                 dragType = "tool";
                 break;
             }
-        }*/
+        }
     } else {
        // alert(e.dt);
         // on touchscreen, use voronoi shaped areas for easier aiming (find closest charge to tap up to 20 px away)
@@ -330,14 +336,14 @@ function clickOrStartDrag(e) {
                 chargeIndex = i;
             }
         }
-       /* for (let i = 0; i < toolCoords.length; i++) {
+        for (let i = 0; i < toolCoords.length; i++) {
             let distanceSq = (mousePos.x - toolCoords[i].x)**2 + (mousePos.y - toolCoords[i].y)**2;
             if (distanceSq < minDistanceSq) {
                 minDistanceSq = distanceSq;
                 dragType = "tool";
                 chargeIndex = i;
             }
-        }*/
+        }
         if (minDistanceSq > 400) chargeIndex = -1;
     }
     try{
@@ -359,11 +365,11 @@ function clickOrStartDrag(e) {
                 draggingIndex = charges.length - 1;*/
             }
             else {
-                /*draggingOffset = {
+                draggingOffset = {
                     x: mousePos.x - toolCoords[chargeIndex].x,
                     y: mousePos.y - toolCoords[chargeIndex].y
                 };
-                draggingIndex = chargeIndex;*/
+                draggingIndex = chargeIndex;
             }
             chargeDragged = true;
         } else if (e.button == 2) {
@@ -495,12 +501,12 @@ function updateCursor(e) {
             break;
         }
     }
-   /* else for (let i = 0; i < toolCoords.length; i++) {
+    else for (let i = 0; i < toolCoords.length; i++) {
         if ((mousePos.x - toolCoords[i].x)**2 + (mousePos.y - toolCoords[i].y)**2 <= 25) {
             onFlag = true;
             break;
         }
-    }*/
+    }
     canvasGUI.style.cursor = draggingIndex == -1 ? (onFlag ? "grab" : "crosshair") : "grabbing";
 }
 
