@@ -18,7 +18,7 @@ var I18N = {
       'slider_equipot_t': "Thickness",
       'settings-summary': "Settings", 
       'dampinglabel': "Damping         ",
-      'damping-unit': "ㅤㅤㅤㅤㅤㅤㅤN*s/m",
+      'dampingunit': "ㅤㅤㅤㅤㅤㅤㅤN*s/m",
       'Springs-summary': "Springs",
       'slider_k': "Spring constant",
       'springunit': " N/m",
