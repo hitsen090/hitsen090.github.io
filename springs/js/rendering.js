@@ -31,6 +31,7 @@ let workerCode = `
           speedx,
           speedy,
           springs,
+          damping
           } = e.data);
           if (st == 0){
             calcul();
@@ -58,6 +59,10 @@ let workerCode = `
            let force = springs[i][2]*(distan-springs[i][3]);
            forcex -= force * (x-springs[i][0]) / distan;
            forcey -= force * (y-springs[i][1]) / distan;
+       }
+       if (damping != 0){
+           forcex -= damping*xspeed;
+           forcey -= damping*yspeed;
        }
        xspeed += forcex * timebase/mass;
        yspeed += forcey * timebase/mass;
@@ -94,7 +99,8 @@ async function render(changed, positionx, positiony) {
         positiony: positiony,
         speedx: SETTINGS.speedx,
         speedy: SETTINGS.speedy,
-        springs: springs
+        springs: springs,
+        damping: SETTINGS.damping
     });
 }
 
@@ -123,10 +129,12 @@ workers[0].onmessage = (e) => {
     ctxGUI.lineWidth = 2;
     ctxGUI.strokeStyle = colorToRGBA(SETTINGS.colorPath);
     ctxGUI.moveTo(e.data[0], e.data[1]);
+    let spr = false;
   //  console.log(SETTINGS.pathlength + 10000);
-    for (let i = counter - 1; i != counter; i--){
+    for (let i = counter - 1; i != counter; i-=1){
  //       console.log(String(stopper) + " " + i);
-        if (i < 0){i = SETTINGS.pathlength+1; continue;}
+        if ((spr)&&(i<counter)){break;}
+        if (i < 0){i = SETTINGS.pathlength+1; spr = true; continue;}
         if (!((path[i][0] == 0)&&(path[i][1] == 0))){
             ctxGUI.lineTo(path[i][0], path[i][1]);
         }
@@ -173,6 +181,85 @@ workers[0].onmessage = (e) => {
             ctxGUI.lineTo(springs[i][0], springs[i][1]);
         }
     }
+    ctxGUI.stroke();
+    ctxGUI.beginPath();
+    let excludeCircles = [];
+    ctxGUI.lineWidth = 3;
+    ctxGUI.miterLimit = 1;
+    ctxGUI.strokeStyle = colorToRGBA(SETTINGS.colorTool);
+    ctxGUI.font = "20px monospace";
+    switch (SETTINGS.mode) {
+    case "angle":
+        let args;
+        if (SETTINGS.angleDistanceMode) {
+            excludeCircles = [2];
+            ctxGUI.beginPath();
+            ctxGUI.moveTo(toolCoords[0].x, toolCoords[0].y);
+            ctxGUI.lineTo(toolCoords[1].x, toolCoords[1].y);
+            ctxGUI.stroke();
+
+            ctxGUI.fillStyle = colorToRGBA(SETTINGS.colorTool);
+            ctxGUI.textAlign = "center";
+            ctxGUI.textBaseline = "middle";
+            args = [
+                Math.sqrt((toolCoords[0].x-toolCoords[1].x)**2 + (toolCoords[0].y-toolCoords[1].y)**2).toFixed(2) + " m", 
+                (toolCoords[1].x + toolCoords[0].x) / 2,
+                (toolCoords[1].y + toolCoords[0].y) / 2,
+            ];
+        } else {
+            let angle1 = Math.atan2(toolCoords[2].y - toolCoords[1].y, toolCoords[2].x - toolCoords[1].x);
+            let angle2 = Math.atan2(toolCoords[0].y - toolCoords[1].y, toolCoords[0].x - toolCoords[1].x);
+            if (angle2 < angle1) angle2 += Math.PI * 2;
+
+            ctxGUI.beginPath();
+            ctxGUI.moveTo(toolCoords[1].x, toolCoords[1].y);
+            let ccw = angle2 - angle1 > Math.PI;
+            let radius = Math.max(0, Math.min(
+                50, 
+                Math.sqrt((toolCoords[2].y - toolCoords[1].y)**2 + (toolCoords[2].x - toolCoords[1].x)**2) - 10,
+                Math.sqrt((toolCoords[0].y - toolCoords[1].y)**2 + (toolCoords[0].x - toolCoords[1].x)**2) - 10
+            ));
+            ctxGUI.arc(toolCoords[1].x, toolCoords[1].y, radius, angle1, angle2, ccw);
+            ctxGUI.stroke();
+            ctxGUI.closePath();
+            ctxGUI.fillStyle = colorToRGBA(SETTINGS.colorTool, 0.5);
+            ctxGUI.fill();
+
+            ctxGUI.beginPath();
+            ctxGUI.moveTo(toolCoords[0].x, toolCoords[0].y);
+            ctxGUI.lineTo(toolCoords[1].x, toolCoords[1].y);
+            ctxGUI.lineTo(toolCoords[2].x, toolCoords[2].y);
+            ctxGUI.stroke();
+
+            ctxGUI.fillStyle = colorToRGBA(SETTINGS.colorTool);
+            const angleText = (angle1 + angle2) / 2 + (ccw * Math.PI);
+            ctxGUI.textAlign = "center";
+            ctxGUI.textBaseline = "middle";
+            args = [
+                Math.abs(Math.abs(angle1 - angle2)/Math.PI*180 - ccw*360).toFixed(2) + "°", 
+                toolCoords[1].x + 25*Math.cos(angleText), 
+                toolCoords[1].y + 25*Math.sin(angleText)
+            ];
+        }
+
+        ctxGUI.lineWidth = 1;
+        ctxGUI.strokeStyle = "black";
+        ctxGUI.strokeText(...args);
+        ctxGUI.fillText(...args);
+        break;
+    
+    }
+    ctxGUI.strokeStyle = colorToRGBA(SETTINGS.colorTool);
+    // draw tool circles
+    for (let i = 0; i < toolCoords.length; i++) {
+        if (excludeCircles.includes(i)) continue;
+        const circle = toolCoords[i];
+        ctxGUI.beginPath();
+        ctxGUI.arc(circle.x, circle.y, 5, 0, 2 * Math.PI);
+        ctxGUI.fillStyle = colorToRGBA(SETTINGS.colorTool);
+        ctxGUI.fill();
+    }
+
 
     ctxGUI.stroke();
     //alert(e.data[0]);
@@ -184,4 +271,6 @@ function animate() {
   if (!isRendering) animateWithoutRequest();
   requestAnimationFrame(animate);
 }*/
+
+
 
