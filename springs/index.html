@@ -53,12 +53,6 @@
                     <label for="tool_powerline" class="m-hidden"><img src="icons/tool_powerline.png"></label>-->
                 </div>
                 <span class="holds" id="hold_charge">
-                    <span data-i18n="masslabel" data-i18n-m="speedylabel">Mass</span>
-                    <span id="hold_charge_inner">
-                        <input type="range" id="slider_mass" min="0.05" max="10" step="0.05" value="1" autocomplete="off">
-                        <span id="val_mass" contenteditable>1.00</span>
-                        <span id="massunit" data-i18n="massunit" data-i18n-m="currentunit"> kg</span>
-                    </span>
                     <span data-i18n="speedxlabel" data-i18n-m="speedylabel">Start speed in x</span>
                     <span id="hold_charge_inner">
                         <input type="range" id="slider_speedx" min="-100.0" max="100.0" step="1" value="0" autocomplete="off">
@@ -71,17 +65,17 @@
                         <span id="val_speedy" contenteditable>0.00</span>
                         <span id="chargeunit" data-i18n="chargeunit" data-i18n-m="currentunit"> m/s</span>
                     </span>
-                    <span data-i18n="pathlabel" data-i18n-m="pathlabel">Path</span>
-                    <span id="hold_charge_inner">
-                        <input type="range" id="slider_path" min="0" max="1000" step="1" value="100" autocomplete="off">
-                        <span id="val_path" contenteditable>100</span>
-                    </span>
                 </span>
                 <span class="holds" id="hold_voltage" style="display: none;">
                     <label><input type="checkbox" id="voltage_mode" autocomplete="off"><span data-i18n="voltage_mode"> Relative to infinity?</span></label>
                 </span>
                 <span class="holds" id="hold_angle" style="display: none;">
                     <label><input type="checkbox" id="angle_mode" autocomplete="off"><span data-i18n="angle_mode"> Measure distance</span></label>
+                </span>
+                <span data-i18n="pathlabel" data-i18n-m="pathlabel">Path</span>
+                <span id="hold_charge_inner">
+                    <input type="range" id="slider_path" min="0" max="1000" step="1" value="100" autocomplete="off">
+                    <span id="val_path" contenteditable>100</span>
                 </span>
                 <!--<span class="holds" id="hold_powerline" style="display: none;">
                     <label><input type="checkbox" id="powerlinetool_arrows" checked="true" autocomplete="off"><span data-i18n="powerlinetool_arrows"> Arrow heads</span></label>
@@ -112,17 +106,35 @@
                 </details>-->
                 <details class="m-hidden">
                     <summary>
+                        <span data-i18n="settings-summary">Setting</span>
+                    </summary>
+                    <span data-i18n="masslabel" data-i18n-m="speedylabel">Mass</span>
+                    <span id="hold_charge_inner" class = "">
+                        <input type="range" id="slider_mass" min="0.05" max="10" step="0.05" value="1" autocomplete="off">
+                        <span id="val_mass" contenteditable>1.00</span>
+                        <span id="massunit" data-i18n="massunit" data-i18n-m="currentunit"> kg</span>
+                    </span>
+                    <span data-i18n="dampinglabel" data-i18n-m="speedylabel">Damping ㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ</span>
+                    <span id="hold_charge_inner" class = "">
+                        <input type="range" id="slider_damping" min="0" max="3" step="0.05" value="0" autocomplete="off">
+                        <span id="val_damping" contenteditable>1.00 </span>
+                        <span id="dampingunit" data-i18n="dampingunit" data-i18n-m="currentunit"> N*s/m</span>
+                    </span>
+                    
+                </details>
+                <details class="m-hidden">
+                    <summary>
                         <span data-i18n="time-summary">Time</span>
-                        <input type="checkbox" id="check_time" checked autocomplete="on">
+                    <!--Vielleicht?    <input type="checkbox" id="check_time" checked autocomplete="on">-->
                     </summary>
                     <span data-i18n="slider_timebase">Calculate movement every...</span>
-                    <span id="hold_charge_inner" class = "holds">
+                    <span id="hold_charge_inner" class = "">
                        <input type="range" id="slider_timebase" min="0.001" max="1" step="0.001" value="0.001" autocomplete="off">
                        <span id="val_timebase" contenteditable>0.01</span>
                     </span>
                    <!-- <input type="range" id="slider_powerline2" min="1" max="100" step="1" value="1" autocomplete="off">-->
                     <span data-i18n="slider_second">One real second is ... seconds in simulation</span>
-                    <span id="hold_charge_inner" class = "holds">
+                    <span id="hold_charge_inner" class = "">
                        <input type="range" id="slider_second" min="0" max="10" step="0.1" value="1" autocomplete="off">
                        <span id="val_second" contenteditable>1.00</span>
                     </span>
@@ -139,13 +151,13 @@
                        <!-- <input type="checkbox" id="check_E" autocomplete="off">-->
                     </summary>
                     <span data-i18n="slider_k">Spring konstant k</span>
-                    <span id="hold_charge_inner" class = "holds">
+                    <span id="hold_charge_inner" class = "">
                         <input type="range" id="slider_k" min="0.1" max="20" step="0.1" value="20" autocomplete="off">
                         <span id="val_k" contenteditable>1.00</span>
                         <span id="springunit" data-i18n="springunit" data-i18n-m="springunit"> N/m</span>
                     </span>
                     <span data-i18n="slider_l">Rest length of the spring</span>
-                    <span id="hold_charge_inner" class = "holds">
+                    <span id="hold_charge_inner" class = "">
                         <input type="range" id="slider_l" min="0" max="1000" step="1" value="100" autocomplete="off">
                         <span id="val_l" contenteditable>10.00</span>
                         <span id="lengthunit" data-i18n="lengthunit" data-i18n-m="lengthunit"> m</span>
