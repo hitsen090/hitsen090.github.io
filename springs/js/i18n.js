@@ -21,7 +21,7 @@ var I18N = {
       'dampingunit': "ㅤㅤㅤㅤㅤㅤㅤN*s/m",
       'Springs-summary': "Springs",
       'slider_k': "Spring constant",
-      'springunit': " N/m",
+      'springunit': " N/m",
       'slider_l': "Rest length",
       'lengthunit': " m",
       'massunit': " kg",
