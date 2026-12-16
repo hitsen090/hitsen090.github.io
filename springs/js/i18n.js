@@ -253,6 +253,11 @@ function switchLanguage(lang, magnet=0) {
           }
       }
   });
+  for (let i = 0; i < 29; i++){
+           
+        //    $("#btn_spring"+String(i)).text(String(springs[i][0]) + " " + I18N[LANG].lengthunit + " " + String(springs[i][1]) " " + I18N[LANG].lengthunit  + " " + SETTINGS.feder + " " + I18N[LANG].springunit + " " + SETTINGS.lengt + " " + I18N[LANG].lengthunit);
+            $("#btn_spring"+i).text(springs[i][0] + I18N[LANG].lengthunit + " " + springs[i][1] + I18N[LANG].lengthunit + " " + SETTINGS.feder  + I18N[LANG].springunit + " " + SETTINGS.lengt  + I18N[LANG].lengthunit);
+  }
   // this function MIGHT not yet be defined on startup sooooo
   try {
       updateJSI18N();
