@@ -111,7 +111,7 @@ var I18N = {
       'slider_powerline_d': "Прозорість",
       'slider_powerline_t': "Товщина",
       'slider_powerline_q': "Якість",
-      'chargeunit': " м÷c",
+      'chargeunit': " м∕c",
       'voltageunit': " В",
       'rendered': 'Рендеринг завершено (%time% мс)',
       'rendering': 'Рендеринг...',
