@@ -199,6 +199,9 @@ $("#btn_clear").on('click', e => {
     if (confirm(message)) {
         // delete charges
         charges = [];
+        for (let i = 0; i < 29; i++){
+            $("#btn_spring"+i).prop("hidden", true);
+        }
         render(false, 0, 0);
     }
 });
@@ -215,6 +218,9 @@ $("#btn_reset").on('click', e => {
             }
         }
         springs = Array.from({ length: 29 }, () => Array(4).fill(0));
+        for (let i = 0; i < 29; i++){
+            $("#btn_spring"+i).prop("hidden", true);
+        }
         render(true,canvas.width/2,canvas.height/2);
     }
 });
@@ -223,9 +229,9 @@ $("#btn_add").on('click', e => {
     for (let i = 0; i < 29; i++){
         if (springs[i][2] == 0){
             springs[i] = [parseInt($("#text_springx").val()), parseInt($("#text_springy").val()), SETTINGS.feder, SETTINGS.lengt];
-            $("#btn_spring"+String(i)).prop("hidden", false);
+            $("#btn_spring"+i).prop("hidden", false);
         //    $("#btn_spring"+String(i)).text(String(springs[i][0]) + " " + I18N[LANG].lengthunit + " " + String(springs[i][1]) " " + I18N[LANG].lengthunit  + " " + SETTINGS.feder + " " + I18N[LANG].springunit + " " + SETTINGS.lengt + " " + I18N[LANG].lengthunit);
-            $("#btn_spring"+i).text(springs[i][0] + " "+ I18N[LANG].lengthunit + " " + springs[i][1] + " "+ I18N[LANG].lengthunit + " " + SETTINGS.feder + " " + I18N[LANG].springunit + " " + SETTINGS.lengt + " " + I18N[LANG].lengthunit);
+            $("#btn_spring"+i).text(springs[i][0] + I18N[LANG].lengthunit + " " + springs[i][1] + I18N[LANG].lengthunit + " " + SETTINGS.feder  + I18N[LANG].springunit + " " + SETTINGS.lengt  + I18N[LANG].lengthunit);
             break;
         }
     }
@@ -398,7 +404,7 @@ function clickOrStartDrag(e) {
                     if (springs[i][2] == 0){
                         springs[i] = [mousePos.x, mousePos.y, SETTINGS.feder, SETTINGS.lengt];
                         $("#btn_spring"+i).prop("hidden", false);
-                         $("#btn_spring"+i).text(springs[i][0] + " " + springs[i][1] + " " + SETTINGS.feder + " " + SETTINGS.lengt);
+                         $("#btn_spring"+i).text(springs[i][0] + I18N[LANG].lengthunit + " " + springs[i][1] + I18N[LANG].lengthunit + " " + SETTINGS.feder  + I18N[LANG].springunit + " " + SETTINGS.lengt  + I18N[LANG].lengthunit);
                         render(false, 0, 0);
                         break;
                     }
