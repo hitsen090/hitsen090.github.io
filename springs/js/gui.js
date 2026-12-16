@@ -297,7 +297,7 @@ function updateJSI18N() {
     $("#slider_k").val(SETTINGS.feder.toFixed(2));
     $("#val_l").html(SETTINGS.lengt.toFixed(2));
     $("#slider_l").val(SETTINGS.lengt.toFixed(2));
-    $("#val_timebase").html(SETTINGS.timebase.toFixed(3));
+    $("#val_timebase").html(SETTINGS.timebase.toFixed(2));
     $("#val_second").html(SETTINGS.secondto.toFixed(2));
 }
 
